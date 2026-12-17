@@ -35,8 +35,8 @@ public:
     };
 
 private:
-    static constexpr size_t MAX_CAPACITY = 4; //cones before split
-    static constexpr size_t MAX_DEPTH = 10;  //without this in some cases can give infinite loops. Don't try it, it was painful enough the first 4 times.
+    static constexpr size_t MAX_CAPACITY = 4; //cones before spli
+    size_t maxDepth_;  //without this in some cases can give infinite loops. Don't try it, it was painful enough the first 4 times.
 
     struct Node {
         AABB boundary{};
@@ -86,11 +86,14 @@ private:
 
 public:
 
-    QuadTree(const glm::vec2& center, const glm::vec2& halfDim, size_t expectedCones = 256) {
+    QuadTree(const glm::vec2& center, const glm::vec2& halfDim, size_t expectedCones = 256, size_t maxDepth = 10)
+        : maxDepth_(maxDepth) {
         nodes_.reserve(expectedCones);
         overflowPoints_.reserve(32);
         clear(center, halfDim);
     }
+
+    [[nodiscard]] size_t getMaxDepth() const { return maxDepth_; }
 
     void clear(const glm::vec2& center, const glm::vec2& halfDim) {
         nodes_.clear();
@@ -115,7 +118,7 @@ public:
                     return true;
                 }
 
-                if (depth >= MAX_DEPTH) {
+                if (depth >= maxDepth_) {
                     overflowPoints_.push_back({pos, originalIndex});
                     return true;
                 }
